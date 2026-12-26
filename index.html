@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunny au quotidien</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Séances quotidiennes d’éducation et de tours pour un border collie.">
+<meta name="theme-color" content="#ffd23c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10231b);--ink:light-dark(#1b1b1b,#f3f6ee);--soft:light-dark(#555,#b9c8bd);--sun:#ffd23c;--grass:light-dark(#2f7d3b,#7fd08a);--field:light-dark(#eaf5e4,#1b372a);--line:light-dark(#cfdccb,#35584a);--red:light-dark(#c9321c,#ff9180)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:ui-rounded,system-ui,sans-serif;font-weight:800;line-height:1.1;margin:0}
+h1{font-size:44px}h2{font-size:27px}h3{font-size:21px}p{margin:8px 0}
+header{background:var(--sun);color:#1b1b1b;position:relative;overflow:hidden}
+header.big{height:270px}header svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+header div{position:relative;max-width:760px;margin:auto;padding:24px 20px}
+header p{font-weight:700;max-width:190px;margin:6px 0}
+main{max-width:760px;margin:auto;padding:8px 20px}
+section{padding:22px 0;border-bottom:1px solid var(--line)}section:last-child{border:0}
+.lab{color:var(--grass);font-weight:700;margin:0 0 4px}.soft{color:var(--soft);font-size:15px}
+.note{background:var(--field);border-radius:16px;padding:14px 18px;margin:16px 0}
+.warn{color:var(--red);font-weight:700}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:700;cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--sun);border-color:var(--sun);color:#1b1b1b}
+button.link{border:0;background:none;text-decoration:underline;padding:8px 0}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--grass);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.row button{flex:1 1 95px}.row .link{flex:none}
+input,textarea{width:100%;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+label{display:block;font-weight:700;margin-top:12px}
+.tick{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400;margin:0}.tick input{width:24px;height:24px;flex:none;accent-color:#2f7d3b}
+summary{min-height:48px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700}
+summary b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--field)}
+.ok summary b{background:var(--grass);color:var(--bg)}.cur summary b{background:var(--sun);color:#1b1b1b}
+.bar{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;margin:8px 0}
+.bar i{display:block;height:24px;border-radius:8px;background:var(--grass)}
+.bar span{background:linear-gradient(90deg,transparent calc(80% - 1px),var(--red) calc(80% - 1px),var(--red) calc(80% + 1px),transparent calc(80% + 1px)),var(--field);border-radius:8px}
+.count{font:800 56px/1 ui-rounded,system-ui,sans-serif;margin:12px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:2}
+nav a{flex:1;max-width:180px;text-align:center;padding:12px 2px;border-radius:12px;color:inherit;text-decoration:none;font-weight:700;font-size:15px}
+nav a[aria-current]{background:var(--sun);color:#1b1b1b}
+#msg{max-width:760px;margin:auto;padding:0 20px}#msg:not(:empty){padding-top:12px}
+</style></head><body>
+<header id="top"></header><div id="msg" role="status"></div><main id="app"></main>
+<nav aria-label="Rubriques"><a href="#jour">Aujourd’hui</a><a href="#parcours">Parcours</a><a href="#progres">Progrès</a><a href="#stage">Stage</a></nav>
+<script>
+{
+const DOG=`<svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Un border collie noir et blanc dans un pré">
+<circle cx="285" cy="110" r="100" fill="#ffe27a"/><path d="M-3000 215H0Q110 170 220 205T400 185H3400V270H-3000Z" fill="#8cc152"/>
+<path d="M205 270Q206 190 285 185Q362 190 365 270Z" fill="#1d1d22"/><path d="M243 270Q236 205 285 185Q334 205 327 270Z" fill="#fff"/>
+<path d="M232 105Q212 60 222 38Q255 48 266 82Z" fill="#1d1d22"/><path d="M338 105Q360 62 370 58Q352 30 304 82Z" fill="#1d1d22"/><path d="M222 38Q208 52 218 72Q236 66 240 46Z" fill="#3a3a42"/><path d="M349 45Q374 52 372 78Q352 74 340 54Z" fill="#3a3a42"/>
+<path d="M285 66C325 66 346 96 340 132C335 165 312 190 285 190C258 190 235 165 230 132C224 96 245 66 285 66Z" fill="#1d1d22"/>
+<path d="M281 67Q285 65 289 67Q290 108 303 128Q320 140 315 162Q306 190 285 190Q264 190 255 162Q250 140 267 128Q280 108 281 67Z" fill="#fff"/>
+<circle cx="256" cy="118" r="9" fill="#a5642a"/><circle cx="314" cy="118" r="9" fill="#a5642a"/><circle cx="256" cy="118" r="5" fill="#111"/><circle cx="314" cy="118" r="5" fill="#111"/><circle cx="258" cy="115" r="2" fill="#fff"/><circle cx="316" cy="115" r="2" fill="#fff"/>
+<path d="M275 166Q285 196 295 166Z" fill="#f0788a"/><path d="M265 162Q276 172 285 160Q294 172 305 162" fill="none" stroke="#1d1d22" stroke-width="3" stroke-linecap="round"/><path d="M273 142Q285 135 297 142Q295 157 285 158Q275 157 273 142Z" fill="#1d1d22"/>
+<path d="M-3000 245H0Q200 215 400 248H3400V270H-3000Z" fill="#5f9e3a"/><circle cx="180" cy="238" r="13" fill="#e5432d"/><path d="M169 232Q180 238 191 231" fill="none" stroke="#fff" stroke-width="2"/></svg>`;
+const T={
+1:{n:'Lien et attention',l:[
+['Ton prénom, c’est une bonne nouvelle','À la maison','Dites « Sunny » une seule fois. Dès qu’il vous regarde : « oui ! » et friandise.','8 regards sur 10'],
+['Le regard offert','À la maison','Ne dites rien, attendez. Dès qu’il vous regarde de lui-même, récompensez.','5 regards en 2 minutes'],
+['Touche ma main','À la maison','Présentez votre paume à 10 cm. Il la touche du nez, vous récompensez. Éloignez ensuite la main jusqu’à 1 mètre.','8 fois sur 10'],
+['Le prénom dehors','Rue calme ou jardin','Dites « Sunny » une seule fois et récompensez son regard, comme à la maison.','7 regards sur 10'],
+['On change de cap','Balade calme','Changez de direction en l’appelant gaiement. Récompensez quand il vous rejoint.','5 fois sans tirer sur la laisse'],
+['Le regard offert en balade','Balade calme','Pendant 5 minutes, récompensez chaque regard spontané.','5 regards'],
+['Reviens vers moi','Lieu calme, longe de 5 à 10 mètres','Appelez une seule fois, récompensez très bien, puis laissez-le repartir.','8 retours sur 10']]},
+2:{n:'Tours',l:[
+['Au milieu','À la maison','Guidez-le avec une friandise entre vos jambes, tourné dans la même direction que vous. Récompensez-le sur place.','5 fois de suite'],
+['Le slalom','À la maison','Faites un grand pas et guidez-le entre vos jambes. Un seul passage au début, puis deux, puis quatre.','4 passages de suite'],
+['La révérence','À la maison','Descendez la friandise entre ses pattes avant. Récompensez quand l’avant descend, avant qu’il se couche.','5 fois de suite'],
+['Recule','Dans un couloir ou un espace dégagé','Avancez doucement vers lui. Récompensez un pas en arrière, puis deux, puis cinq.','5 pas'],
+['Sur ton tapis','À la maison','Guidez-le sur son tapis et récompensez quand il se couche. Allongez peu à peu, de 5 secondes à 2 minutes.','2 minutes de calme'],
+['Range tes jouets','À la maison','Dans l’ordre : prendre un jouet, le tenir, puis le lâcher au-dessus d’une caisse.','3 jouets rangés'],
+['L’enchaînement de Sunny','Où vous voulez','Tourne à gauche, tourne à droite, au milieu, révérence. Récompensez d’abord chaque tour, puis seulement la fin.','L’enchaînement entier, 2 fois']]},
+3:{n:'Préparer le stage',l:[
+['Le demi-tour joyeux','Lieu calme, sans chien autour','Dites « On y va ! », faites demi-tour ensemble et récompensez.','8 fois sur 10'],
+['Muselière et friandises','À la maison, puis en balade calme','Avec la muselière, refaites le prénom et « Touche ma main ».','Il mange et travaille normalement'],
+['Cherche !','Herbe, lieu calme, sans chien autour et sans muselière','Dites « Cherche ! » et lancez quelques friandises dans l’herbe pour qu’il renifle.','Il baisse la tête dès le mot'],
+['Je vois un chien, je te regarde','Lieu dégagé, chien très loin','Dès qu’il voit un chien, dites « oui ! » et donnez une friandise, avant qu’il réagisse.','5 fois sans réaction'],
+['Le croisement à distance','Lieu dégagé','Même exercice en marchant, avec un grand écart. Faites demi-tour si besoin.','3 croisements calmes'],
+['Un peu plus près','Lieu dégagé','Réduisez la distance de quelques pas seulement. Revenez plus loin au moindre signe de tension.','3 croisements calmes'],
+['La répétition générale','Dehors, la semaine du stage','20 minutes calmes avec la muselière. Aucune nouvelle difficulté.','Il rentre détendu']]}};
+const DEFIS=[['La pause regard','Arrêtez-vous 5 fois. Repartez seulement quand il vous a regardé.'],['Trois allures','Marchez lentement, normalement, puis vite. Récompensez-le quand il reste près de vous.'],['Le tour surprise','Demandez un tour qu’il connaît à 3 endroits différents.'],['La balade reniflage','Laissez-le choisir le chemin et renifler pendant 10 minutes.'],['Touche en route','Demandez « Touche ma main » 5 fois pendant la balade, si l’exercice est déjà acquis. Sinon, dites son prénom.'],['La chasse aux friandises','Cachez 5 friandises au pied d’un arbre et cherchez-les ensemble.'],['Cinq arrêts assis','Demandez « assis » à 5 endroits calmes, puis repartez ensemble.']];
+const CALM=['La balade tranquille','Il a réagi hier : aujourd’hui, une balade courte pour renifler, dans un lieu où vous ne croiserez pas de chien.'];
+const KNOWN=['Assis','Couché','Donne la patte','Tourne à gauche','Tourne à droite'];
+const BAG=['Inscription payée et confirmée','Éducateurs prévenus des réactions passées de Sunny','Muselière où il peut haleter et prendre des friandises','Friandises en très grande quantité','Eau et gamelle','Carnet et stylo','Vêtements et chaussures pour le froid et la pluie','Repas de Sunny adapté aux consignes du stage'];
+const RULES='<div class="note"><b>Avec d’autres chiens autour</b><p>Laisse et muselière. Restez assez loin pour qu’il accepte encore une friandise. S’il se fige, fixe, grogne ou refuse la friandise, éloignez-vous sans le gronder. Ne vous placez jamais devant lui et ne forcez aucune rencontre.</p></div>';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=(k,n=0)=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c+n)};
+const today=()=>key(new Date()),shift=(k,n)=>key(day(k,n)),fr=k=>day(k).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let stage=read('sunny-stage',null);
+// NaN without a course date: every comparison below is then false.
+const left=()=>stage?.date?Math.round((day(stage.date)-day(today()))/864e5):NaN;
+let recs=[],dirty=false,installer=null;
+let ui={stEdit:false,mini:false,dogOpen:false,yes:0,no:0,dist:'',note:''};
+try{ui={...ui,...JSON.parse(localStorage.getItem('sunny-ui')||'{}')}}catch{}
+const keep=()=>{try{localStorage.setItem('sunny-ui',JSON.stringify(ui))}catch{}};
+const say=t=>{$('msg').innerHTML=t?`<p class="warn">${esc(t)}</p>`:''};
+
+// Levels are recomputed from the log: two "ok" in a row = up, "hard" = down.
+const level=t=>{let l=1,s=0;for(const r of recs){if(r.tr!==t)continue;
+  if(r.t==='set'){l=r.lvl;s=0}
+  else if(r.t==='ex'&&r.lvl===l){if(r.r==='ok'){if(++s>=2){l=Math.min(7,l+1);s=0}}else{s=0;if(r.r==='hard')l=Math.max(1,l-1)}}}
+  if(t===3)return left()>=0&&left()<=7?7:Math.min(l,6);return l};
+const find=id=>recs.find(r=>r.id===id);
+const reacted=k=>recs.some(r=>r.t==='dog'&&r.d===k);
+// The log lives on this phone only, in localStorage.
+const load=()=>{recs=Object.entries(read('sunny-log',{})).map(([id,d])=>({...d,id})).sort((a,b)=>a.ts-b.ts)};
+function put(log){try{localStorage.setItem('sunny-log',JSON.stringify(log));say('');load();render();return true}catch(e){say('Pas enregistré : le téléphone refuse le stockage. Vérifiez l’espace libre et quittez la navigation privée.')}}
+const save=(id,data)=>put({...read('sunny-log',{}),[id]:{...data,d:data.d||today(),ts:Date.now()}});
+const drop=id=>{const l=read('sunny-log',{});delete l[id];return put(l)};
+const lock=()=>{};
+
+const rate=(id,tr,lvl)=>{const r=find(id);return `<div class="row" role="group" aria-label="Résultat">${[['ok','Réussi'],['again','À revoir'],['hard','Trop difficile']].map(([v,n])=>`<button data-db data-rate="${v}" data-id="${id}" data-tr="${tr}" data-lvl="${lvl}" aria-pressed="${r?.r===v}">${n}</button>`).join('')}</div>${r?`<button class="link" data-db data-drop="${id}">Annuler ce résultat</button>`:''}`};
+const card=(tr,time)=>{const id=`ex-${today()}-${tr}`,r=find(id),lvl=r?r.lvl:level(tr),x=T[tr].l[lvl-1];
+  return `<section><p class="lab">${T[tr].n} · niveau ${lvl} sur 7 · ${time}</p><h2>${x[0]}</h2><p><b>${x[1]}.</b> ${x[2]}</p><p class="soft">Réussi si : ${x[3]}.</p>${tr===3?RULES:''}${rate(id,tr,lvl)}</section>`};
+const done=(id,text)=>`<div class="row"><button data-db ${find(id)?`data-drop="${id}"`:`data-done="${id}"`} aria-pressed="${!!find(id)}">${find(id)?'Fait. Toucher pour annuler':text}</button></div>`;
+const testBox=()=>{const n=ui.yes+ui.no;return `<h2>Test du prénom</h2><p>En balade calme, dites « Sunny » une fois, puis touchez le résultat. Recommencez jusqu’à 10.</p><div class="count">${ui.yes} <span class="soft">regards sur ${n} essai${n>1?'s':''}</span></div>${n<10?`<div class="row"><button class="main" data-t="yes">Il m’a regardé</button><button data-t="no">Pas de regard</button></div>`:`<div class="row"><button class="main" data-db data-savetest>Enregistrer ${ui.yes} sur 10</button></div>`}${n?'<button class="link" data-t="reset">Recommencer à zéro</button>':''}`};
+const dogBox=()=>`<section><h2>Il a réagi à un chien ?</h2>${reacted(today())?'<p>C’est noté. Terminez la journée au calme. Demain, la séance se fera sans autre chien.</p>':'<p>Notez-le : la séance de demain sera plus calme.</p>'}${ui.dogOpen?`<label for="dist">Distance estimée, en mètres</label><input id="dist" inputmode="numeric" value="${esc(ui.dist)}"><label for="note">Ce qui s’est passé</label><textarea id="note" rows="3">${esc(ui.note)}</textarea><div class="row"><button class="main" data-db data-savedog>Enregistrer</button><button data-dog="0">Fermer</button></div>`:'<div class="row"><button data-dog="1">Il a réagi à un chien</button></div>'}</section>`;
+
+const V={
+jour(){const k=today(),dow=day(k).getDay(),n=Math.floor(day(k)/864e5),L=left(),tests=recs.filter(r=>r.t==='name');
+  if(L===0)return `<section><h2>C’est le jour du stage</h2><p>${esc([stage.hours,stage.place].filter(Boolean).join(', '))}</p><p>Suivez les consignes de l’organisateur sur le repas de Sunny.</p><p><a href="#stage">Ouvrir la liste du sac</a></p></section>`+dogBox();
+  let h=L<=23&&L>2&&!find('chk-1')?'<div class="note"><b>À faire :</b> prévenir les éducateurs des réactions passées de Sunny. <a href="#stage">Cocher dans Stage</a></div>':'';
+  if(L===1||L===2)h+='<div class="note"><b>Préparez le sac du stage.</b> <a href="#stage">Ouvrir la liste</a></div>';
+  h+=`<div class="note"><b>Sunny seul avec vous.</b> Les autres animaux restent dans une autre pièce ou à la maison pendant la séance.</div>${installer?'<p><button class="main" data-install>Installer l’application</button></p>':''}<button data-mini>${ui.mini?'Revenir à la séance complète':'Pas le temps ? Séance de 2 minutes'}</button>`;
+  if(ui.mini)return h+`<section><p class="lab">Séance de 2 minutes</p><h2>Le prénom, puis « ${KNOWN[n%5]} »</h2><p>Dites « Sunny » 5 fois, en récompensant chaque regard. Terminez par « ${KNOWN[n%5]} », qu’il connaît déjà.</p>${done('mini-'+k,'C’est fait')}</section>`+dogBox();
+  if(!tests.some(r=>r.d===k)&&(!tests.length||dow===0))h+=`<section><p class="lab">${tests.length?'Le test du dimanche':'Le point de départ'}</p>${testBox()}</section>`;
+  h+=card(1,'2 minutes')+card(2,'3 minutes');
+  const calm=reacted(shift(k,-1)),wk=L>0&&L<=7;
+  if(!calm&&!reacted(k)&&(dow===3||dow===6)||find(`ex-${k}-3`))h+=card(3,wk?'20 minutes':'5 minutes');
+  else{const d=calm?CALM:DEFIS[n%7];h+=`<section><p class="lab">Défi en balade</p><h2>${d[0]}</h2><p>${d[1]}</p>${done('defi-'+k,'Défi relevé')}</section>`}
+  return h+'<section><h3>Pour finir</h3><p>Demandez-lui quelque chose qu’il sait faire, puis jouez calmement ensemble.</p></section>'+dogBox()},
+parcours(){return '<p>Deux séances réussies de suite font passer au niveau suivant. Vous pouvez aussi choisir un niveau.</p>'+[1,2,3].map(t=>{const c=level(t);return `<section><h2>${T[t].n}</h2>${t===3?'<p class="soft">Proposé le mercredi et le samedi. Le niveau 7 est réservé à la semaine du stage.</p>'+RULES:''}${T[t].l.map((x,i)=>`<details id="d${t}${i}" class="${i+1<c?'ok':i+1===c?'cur':''}"><summary><b>${i+1}</b>${x[0]}${i+1===c?' (en cours)':''}</summary><p><b>${x[1]}.</b> ${x[2]}</p><p class="soft">Réussi si : ${x[3]}.</p>${i+1===c||t===3&&(i===6||left()>=0&&left()<=7)?'':`<button data-db data-set="${i+1}" data-tr="${t}">Travailler ce niveau</button>`}</details>`).join('')}</section>`}).join('')},
+progres(){const ts=recs.filter(r=>r.t==='name'),dg=recs.filter(r=>r.t==='dog').reverse(),days=new Set(recs.filter(r=>['ex','mini','defi'].includes(r.t)).map(r=>r.d));
+  return `<section><h2>Il répond à son prénom</h2><p>Objectif : 8 regards sur 10 (trait rouge).</p>${ts.length?ts.slice(-12).map(r=>`<div class="bar"><b>${fr(r.d)}</b><span><i style="width:${+r.n*10}%"></i></span><b>${+r.n}/10</b></div>`).join('')+`<button class="link" data-db data-drop="${esc(ts.at(-1).id)}">Supprimer le dernier test</button>`:'<p class="soft">Aucun test pour l’instant. Le premier servira de point de départ.</p>'}</section><section>${testBox()}</section>
+  <section><h2>${days.size} jour${days.size>1?'s':''} de travail ensemble</h2>${[1,2,3].map(t=>`<div class="bar"><span style="background:none;grid-column:1/3"><b>${T[t].n}</b></span><b>${level(t)}/7</b></div>`).join('')}</section>
+  <section><h2>Réactions à d’autres chiens</h2>${dg.length?dg.slice(0,30).map(r=>`<p><b>${fr(r.d)}${r.dist?' · '+esc(r.dist)+' m':''}</b><br>${esc(r.note)||'Sans détail'}<br><button class="link" data-db data-drop="${esc(r.id)}">Supprimer</button></p>`).join(''):'<p class="soft">Rien de noté.</p>'}</section>`+dogBox()+`<section><h2>Sauvegarde</h2><p>Vos résultats sont seulement sur ce téléphone. Enregistrez un fichier de temps en temps, par exemple chaque dimanche.</p><div class="row"><button data-export>Sauvegarder dans un fichier</button><button data-pick>Récupérer un fichier</button></div><input type="file" id="file" accept=".json,application/json" hidden></section>`},
+stage(){const L=left(),f=(id,n,t,v)=>`<label for="${id}">${n}</label><input id="${id}" type="${t}" value="${esc(v)}">`;
+  return (!stage||ui.stEdit?`<section><h2>Votre stage</h2><p>Ces informations restent sur ce téléphone.</p>${f('sd','Date','date',stage?.date)}${f('sh','Horaires','text',stage?.hours)}${f('sp','Lieu','text',stage?.place)}${f('st','Téléphone de l’organisateur','tel',stage?.tel)}<div class="row"><button class="main" data-savestage>Enregistrer</button>${stage?'<button data-stedit="0">Fermer</button>':''}</div></section>`
+  :`<section><h2>${L>1?`Dans ${L} jours`:L===1?'Demain':L===0?'Aujourd’hui':'Le stage est passé'}</h2><p><b>${day(stage.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b>${stage.hours?'<br>'+esc(stage.hours):''}${stage.place?'<br>'+esc(stage.place):''}</p>${stage.tel?`<p><a href="tel:${esc(stage.tel.replace(/[^+\d]/g,''))}">Appeler l’organisateur : ${esc(stage.tel)}</a></p>`:''}<button data-stedit="1">Modifier</button></section>`)+`<section><h2>À préparer</h2>${BAG.map((b,i)=>`<label class="tick"><input type="checkbox" id="b${i}" data-db data-chk="${i}" ${find('chk-'+i)?'checked':''}>${b}</label>`).join('')}</section><section>${RULES}<p class="soft">Ces exercices reprennent des méthodes douces courantes. Si les éducateurs vous donnent une autre consigne, suivez la leur.</p></section>`}};
+const NAMES={jour:'Sunny',parcours:'Les parcours',progres:'Les progrès',stage:'Le stage'};
+const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'jour';
+function render(){const v=view(),a=document.activeElement;
+  if(a&&/^(dist|note)$/.test(a.id)){dirty=true;return}dirty=false;
+  const open=[...document.querySelectorAll('details[open]')].map(d=>d.id),L=left();
+  $('top').className=v==='jour'?'big':'';
+  $('top').innerHTML=(v==='jour'?DOG:'')+`<div><h1>${NAMES[v]}</h1>${v==='jour'?`<p>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p>${L>0?`<p>Stage dans ${L} jour${L>1?'s':''}</p>`:''}`:''}</div>`;
+  $('app').innerHTML=V[v]();open.forEach(i=>{if($(i))$(i).open=true});
+  document.querySelectorAll('nav a').forEach(x=>x.hash==='#'+v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));lock()}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=b.dataset,k=today();
+  if(s.rate)await save(s.id,{t:'ex',tr:+s.tr,lvl:+s.lvl,r:s.rate,d:s.id.slice(3,13)});
+  else if(s.drop)await drop(s.drop);
+  else if(s.done)await save(s.done,{t:s.done.split('-')[0]});
+  else if(s.set)await save('set-'+Date.now(),{t:'set',tr:+s.tr,lvl:+s.set});
+  else if('mini' in s){ui.mini=!ui.mini;keep();render()}
+  else if(s.t){if(s.t==='reset')ui.yes=ui.no=0;else if(ui.yes+ui.no<10)ui[s.t]++;keep();render()}
+  else if('install' in s){installer?.prompt();installer=null;render()}
+  else if('export' in s){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'sunny',log:read('sunny-log',{}),stage},null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='sunny-'+k+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+  else if('pick' in s)$('file').click();
+  else if(s.stedit){ui.stEdit=s.stedit==='1';keep();render()}
+  else if('savestage' in s){if(!$('sd').value){say('Indiquez la date du stage.');scrollTo(0,0);return}stage={date:$('sd').value,hours:$('sh').value.trim(),place:$('sp').value.trim(),tel:$('st').value.trim()};try{localStorage.setItem('sunny-stage',JSON.stringify(stage));say('')}catch{say('Pas enregistré : le téléphone refuse le stockage.')}ui.stEdit=false;keep();render()}
+  else if('savetest' in s){if(await save('name-'+k,{t:'name',n:ui.yes})){ui.yes=ui.no=0;keep();render()}}
+  else if(s.dog){ui.dogOpen=s.dog==='1';keep();render()}
+  else if('savedog' in s){if(await save('dog-'+Date.now(),{t:'dog',dist:ui.dist.trim().slice(0,10),note:ui.note.trim().slice(0,1000)})){ui.dist=ui.note='';ui.dogOpen=false;keep();render()}}
+});
+const clean=x=>{const o={},D=/^\d{4}-\d\d-\d\d$/;for(const[id,r]of Object.entries(x||{})){if(!/^[a-z]+-[\w-]+$/.test(id)||!r||!D.test(r.d)||!Number.isFinite(r.ts))continue;const c={t:String(r.t),d:r.d,ts:r.ts};
+  if(['ex','set'].includes(c.t)){if(![1,2,3].includes(r.tr)||!(Number.isInteger(r.lvl)&&r.lvl>0&&r.lvl<8))continue;c.tr=r.tr;c.lvl=r.lvl;if(c.t==='ex')c.r=['ok','hard'].includes(r.r)?r.r:'again'}
+  if(c.t==='name')c.n=Math.min(10,Math.max(0,+r.n||0));if(c.t==='dog'){c.dist=String(r.dist??'').slice(0,10);c.note=String(r.note??'').slice(0,1000)}o[id]=c}return o};
+document.addEventListener('change',async e=>{
+  if(e.target.id==='file'){const f=e.target.files[0];if(!f)return;let x;try{x=JSON.parse(await f.text())}catch{}
+    if(x?.app!=='sunny'){say('Ce fichier n’est pas une sauvegarde de cette application.');scrollTo(0,0);return}
+    if(!stage&&/^\d{4}-\d\d-\d\d$/.test(x.stage?.date)){stage={date:x.stage.date,hours:String(x.stage.hours??''),place:String(x.stage.place??''),tel:String(x.stage.tel??'')};try{localStorage.setItem('sunny-stage',JSON.stringify(stage))}catch{}}
+    put({...clean(x.log),...read('sunny-log',{})})&&say('Sauvegarde récupérée. Vos résultats déjà présents sont conservés.');scrollTo(0,0);return}
+  const i=e.target.dataset.chk;if(i===undefined)return;e.target.checked?await save('chk-'+i,{t:'chk'}):await drop('chk-'+i);render()});
+document.addEventListener('input',e=>{if(e.target.id==='dist'||e.target.id==='note'){ui[e.target.id]=e.target.value;keep()}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty)render()},200));
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+let seen=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seen!==today()){seen=today();render()}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;render()});
+addEventListener('appinstalled',()=>{installer=null;render()});
+load();render();
+navigator.storage?.persist?.().catch(()=>{});
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+</script></body></html>

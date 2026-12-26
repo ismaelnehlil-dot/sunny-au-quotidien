@@ -1,5 +1,5 @@
 // Offline cache. Raise the version at each update.
-const V='sunny-v2',FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='sunny-v3',FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
 // Other apps share this address: only remove this app's own old caches.
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('sunny-')&&n!==V).map(n=>caches.delete(n)))).then(()=>clients.claim())));
